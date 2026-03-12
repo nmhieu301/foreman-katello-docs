@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMH Docs — Foreman + Katello cho Patching Tập Trung</title>
+    <meta name="description" content="Tài liệu thực chiến về patching tập trung với Foreman, Katello và Ansible Tower/AWX. Hướng dẫn tiếng Việt dễ hiểu cho người mới và người triển khai thực tế.">
+    <meta property="og:title" content="NMH Docs — Foreman + Katello cho Patching Tập Trung">
+    <meta property="og:description" content="Tài liệu thực chiến về patching tập trung với Foreman, Katello và Ansible Tower/AWX.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- HEADER -->
+    <header class="header" id="header">
+        <div class="header__inner">
+            <a href="#" class="header__brand">
+                <div class="header__logo">NMH</div>
+                <div class="header__title">NMH <span>Docs</span></div>
+            </a>
+            <nav class="header__nav" id="headerNav">
+                <a href="#gioi-thieu" class="header__nav-link">Giới thiệu</a>
+                <a href="#bai-toan" class="header__nav-link">Bài toán</a>
+                <a href="#chuong-1" class="header__nav-link">Kiến trúc</a>
+                <a href="#chuong-5" class="header__nav-link">Ansible</a>
+                <a href="#chuong-7" class="header__nav-link">Triển khai</a>
+                <a href="#chuong-11" class="header__nav-link">Cài đặt</a>
+                <a href="#faq" class="header__nav-link">FAQ</a>
+                <a href="#phu-luc" class="header__nav-link">Phụ lục</a>
+            </nav>
+            <div class="header__actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Chuyển đổi giao diện">🌙</button>
+                <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="#gioi-thieu" class="mobile-nav__link">Giới thiệu</a>
+        <a href="#hoc-gi" class="mobile-nav__link">Bạn sẽ học được gì</a>
+        <a href="#bai-toan" class="mobile-nav__link">Bài toán doanh nghiệp</a>
+        <a href="#chuong-1" class="mobile-nav__link">CH1 — Tổng quan kiến trúc</a>
+        <a href="#chuong-2" class="mobile-nav__link">CH2 — Tư duy patching</a>
+        <a href="#chuong-3" class="mobile-nav__link">CH3 — Content View & Lifecycle</a>
+        <a href="#chuong-4" class="mobile-nav__link">CH4 — Errata & Host Collection</a>
+        <a href="#chuong-5" class="mobile-nav__link">CH5 — Remote Execution & Ansible</a>
+        <a href="#chuong-6" class="mobile-nav__link">CH6 — Kết hợp Tower/AWX</a>
+        <a href="#chuong-7" class="mobile-nav__link">CH7 — Kiến trúc tham khảo</a>
+        <a href="#chuong-8" class="mobile-nav__link">CH8 — Triển khai thực chiến</a>
+        <a href="#chuong-9" class="mobile-nav__link">CH9 — Ưu/nhược điểm</a>
+        <a href="#faq" class="mobile-nav__link">CH10 — FAQ</a>
+        <a href="#chuong-11" class="mobile-nav__link">CH11 — Cài đặt</a>
+        <a href="#phu-luc" class="mobile-nav__link">Phụ lục</a>
+    </nav>
+
+    <div class="page-wrapper">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero__inner">
+            <div class="hero__text">
+                <div class="hero__badge">Tài liệu thực chiến bởi NMH</div>
+                <h1 class="hero__heading">Foreman + Katello<br>cho <span class="highlight">Patching Tập Trung</span></h1>
+                <p class="hero__description">Hướng dẫn tiếng Việt giúp bạn hiểu cách xây dựng nền tảng quản trị content, errata và patch lifecycle tập trung, đồng thời phối hợp với Ansible Tower/AWX trong vận hành doanh nghiệp.</p>
+                <div class="hero__cta">
+                    <a href="#gioi-thieu" class="btn btn--primary btn--lg">🚀 Bắt đầu tìm hiểu</a>
+                    <a href="#chuong-7" class="btn btn--secondary btn--lg">🏗️ Xem kiến trúc triển khai</a>
+                </div>
+            </div>
+            <div class="hero__visual">
+                <div class="arch-diagram">
+                    <div class="arch-diagram__title">Luồng Patching Lifecycle</div>
+                    <div class="arch-diagram__flow">
+                        <div class="arch-node arch-node--repo">📦 Repositories</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-node arch-node--cv">📋 Content Views</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-node arch-node--le">🔄 Lifecycle Environments</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-node arch-node--host">🖥️ Hosts / Content Hosts</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-node arch-node--rex">⚡ Remote Execution</div>
+                        <div class="arch-arrow">↓</div>
+                        <div class="arch-node arch-node--tower">🤖 Ansible Tower / AWX</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar__toggle" id="sidebarToggle" title="Ẩn mục lục">«</button>
+        <div class="sidebar__content">
+            <div class="sidebar__title">Mục lục</div>
+            <a href="#gioi-thieu" class="sidebar__link">Giới thiệu cho người mới</a>
+            <a href="#hoc-gi" class="sidebar__link">Bạn sẽ học được gì</a>
+            <a href="#bai-toan" class="sidebar__link">Bài toán doanh nghiệp</a>
+            <div class="sidebar__divider"></div>
+            <a href="#chuong-1" class="sidebar__link">CH1. Tổng quan kiến trúc</a>
+            <a href="#chuong-2" class="sidebar__link">CH2. Tư duy patching</a>
+            <a href="#chuong-3" class="sidebar__link">CH3. Content View & Lifecycle</a>
+            <a href="#chuong-4" class="sidebar__link">CH4. Errata & Host Collection</a>
+            <a href="#chuong-5" class="sidebar__link">CH5. Remote Execution & Ansible</a>
+            <a href="#chuong-6" class="sidebar__link">CH6. Kết hợp Tower/AWX</a>
+            <div class="sidebar__divider"></div>
+            <a href="#chuong-7" class="sidebar__link">CH7. Kiến trúc tham khảo</a>
+            <a href="#chuong-8" class="sidebar__link">CH8. Triển khai thực chiến</a>
+            <a href="#chuong-9" class="sidebar__link">CH9. Ưu/nhược điểm & Rủi ro</a>
+            <a href="#faq" class="sidebar__link">CH10. FAQ</a>
+            <a href="#chuong-11" class="sidebar__link">CH11. Cài đặt Standalone & HA</a>
+            <div class="sidebar__divider"></div>
+            <a href="#phu-luc" class="sidebar__link">Phụ lục</a>
+            <a href="#cap-nhat" class="sidebar__link">Cập nhật tài liệu</a>
+        </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main-content">
+
+    <!-- GIỚI THIỆU -->
+    <section class="section" id="gioi-thieu">
+        <div class="section__container reveal">
+            <div class="section__badge">📖 Giới thiệu</div>
+            <h2 class="section__title">Giới thiệu ngắn cho người mới</h2>
+            <p class="section__subtitle">Hiểu nhanh Foreman, Katello và vì sao chúng phù hợp cho bài toán patching tập trung trong doanh nghiệp.</p>
+
+            <h3 class="content-h3">Foreman là gì?</h3>
+            <p class="content-p"><strong>Foreman</strong> là nền tảng mã nguồn mở quản lý vòng đời máy chủ (server lifecycle management). Nó giúp bạn quản lý tập trung việc provisioning, cấu hình và giám sát hàng trăm, thậm chí hàng ngàn máy chủ Linux từ một giao diện duy nhất. Hãy hình dung Foreman như một "trung tâm điều khiển" nơi bạn có thể thấy toàn bộ hệ thống, biết server nào đang chạy gì, và thực hiện hành động hàng loạt một cách có kiểm soát.</p>
+
+            <h3 class="content-h3">Katello là gì?</h3>
+            <p class="content-p"><strong>Katello</strong> là plugin mở rộng cho Foreman, chuyên về quản lý content (nội dung phần mềm). Katello cho phép bạn đồng bộ repository, tạo snapshot nội dung (Content View), quản lý errata (bản vá bảo mật, bugfix), và kiểm soát luồng cập nhật phần mềm qua các môi trường khác nhau như DEV → UAT → PROD. Nói đơn giản: nếu Foreman là "trung tâm quản lý server", thì Katello là "kho nội dung và bản vá được kiểm soát chặt chẽ".</p>
+
+            <h3 class="content-h3">Vì sao phù hợp cho patching tập trung?</h3>
+            <p class="content-p">Trong doanh nghiệp, việc cập nhật phần mềm (patching) không đơn giản là chạy <code>yum update</code> trên từng server. Bạn cần:</p>
+            <ul class="content-ul">
+                <li>Biết chính xác server nào cần patch gì</li>
+                <li>Kiểm thử patch ở môi trường thấp trước khi áp dụng cho production</li>
+                <li>Nhóm server theo ứng dụng hoặc mức độ rủi ro</li>
+                <li>Có khả năng audit và báo cáo từng đợt patching</li>
+            </ul>
+            <p class="content-p">Foreman + Katello giải quyết toàn bộ các yêu cầu trên thông qua cơ chế content lifecycle, errata management và host grouping.</p>
+
+            <h3 class="content-h3">Tư duy bổ trợ: Foreman/Katello + Ansible Tower/AWX</h3>
+            <div class="vs-box">
+                <div class="vs-box__side vs-box__side--left">
+                    <div class="vs-box__title">🔧 Foreman / Katello mạnh ở</div>
+                    <div class="vs-box__body">
+                        <ul>
+                            <li>Quản lý content, version, errata</li>
+                            <li>Promotion qua lifecycle environments</li>
+                            <li>Inventory và trạng thái patch của host</li>
+                            <li>Tiêu chuẩn hóa patching lifecycle</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="vs-box__side vs-box__side--right">
+                    <div class="vs-box__title">🤖 Ansible Tower / AWX mạnh ở</div>
+                    <div class="vs-box__body">
+                        <ul>
+                            <li>Orchestration và workflow automation</li>
+                            <li>Pre-check / post-check / reboot logic</li>
+                            <li>Runbook và approval workflow</li>
+                            <li>Hậu kiểm và thông báo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Hai nền tảng này <strong>bổ trợ nhau</strong> thay vì loại trừ nhau. Foreman/Katello quản lý "patch gì, version nào, cho ai", còn Ansible Tower/AWX quản lý "patch như thế nào, theo quy trình gì, ai duyệt".</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BẠN SẼ HỌC ĐƯỢC GÌ -->
+    <section class="section section--alt" id="hoc-gi">
+        <div class="section__container reveal">
+            <div class="section__badge">🎓 Nội dung</div>
+            <h2 class="section__title">Bạn sẽ học được gì?</h2>
+            <p class="section__subtitle">Từ kiến trúc tổng thể đến use case triển khai thực tế — tất cả trong một tài liệu.</p>
+            <div class="card-grid card-grid--3">
+                <div class="card"><div class="card__number">01</div><div class="card__title">Kiến trúc tổng thể</div><div class="card__desc">Hiểu Foreman Server, Katello, Smart Proxy, Capsule và cách chúng phối hợp.</div></div>
+                <div class="card"><div class="card__number">02</div><div class="card__title">Content Lifecycle</div><div class="card__desc">Nắm luồng sync → publish → promote để kiểm soát patching theo môi trường.</div></div>
+                <div class="card"><div class="card__number">03</div><div class="card__title">Content View & Lifecycle Env</div><div class="card__desc">Hiểu cách tạo snapshot nội dung và quản lý môi trường DEV/UAT/PROD.</div></div>
+                <div class="card"><div class="card__number">04</div><div class="card__title">Errata & Host Collection</div><div class="card__desc">Biết cách quản lý bản vá bảo mật và nhóm host để patch hàng loạt.</div></div>
+                <div class="card"><div class="card__number">05</div><div class="card__title">Remote Execution + Ansible</div><div class="card__desc">So sánh Foreman RE vs Tower/AWX và biết khi nào nên dùng cái nào.</div></div>
+                <div class="card"><div class="card__number">06</div><div class="card__title">Tích hợp Tower/AWX</div><div class="card__desc">Xây dựng mô hình kết hợp Foreman làm content backbone, Tower làm orchestration.</div></div>
+                <div class="card"><div class="card__number">07</div><div class="card__title">Use case doanh nghiệp</div><div class="card__desc">Áp dụng vào bối cảnh thực tế: monthly patch, CVE khẩn, multi-site.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BÀI TOÁN DOANH NGHIỆP -->
+    <section class="section" id="bai-toan">
+        <div class="section__container reveal">
+            <div class="section__badge section__badge--purple">🏢 Thực tế</div>
+            <h2 class="section__title">Bài toán thực tế doanh nghiệp</h2>
+            <p class="section__subtitle">Những pain points mà đội vận hành gặp phải khi quản lý patching thiếu nền tảng tập trung.</p>
+
+            <div class="card-grid">
+                <div class="card"><div class="card__icon">🔍</div><div class="card__title">Rà soát thủ công</div><div class="card__desc">Mỗi đợt có CVE/patch mới đều phải tự rà từng server, tốn thời gian và dễ bỏ sót.</div></div>
+                <div class="card"><div class="card__icon">📋</div><div class="card__title">Không có inventory chuẩn</div><div class="card__desc">Thiếu hệ thống ghi nhận trạng thái patch thực tế của từng server.</div></div>
+                <div class="card"><div class="card__icon">❓</div><div class="card__title">Không biết thiếu patch nào</div><div class="card__desc">Khó xác định server nào còn thiếu errata nào, đặc biệt khi có hàng trăm máy.</div></div>
+                <div class="card"><div class="card__icon">🚫</div><div class="card__title">Thiếu môi trường kiểm thử</div><div class="card__desc">Không có cơ chế test patch ở non-prod trước khi áp cho production.</div></div>
+                <div class="card"><div class="card__icon">⚠️</div><div class="card__title">Lệch version giữa các cụm</div><div class="card__desc">Các server cùng vai trò nhưng chạy version khác nhau, gây khó kiểm soát.</div></div>
+                <div class="card"><div class="card__icon">🔗</div><div class="card__title">Ansible ad-hoc thiếu lifecycle</div><div class="card__desc">Dùng Ansible rời rạc vẫn thiếu lớp quản lý content version và promotion.</div></div>
+                <div class="card"><div class="card__icon">👥</div><div class="card__title">Thiếu nhóm patching</div><div class="card__desc">Không có cơ chế chuẩn để gom host theo nhóm, theo maintenance window.</div></div>
+                <div class="card"><div class="card__icon">📊</div><div class="card__title">Khó audit và báo cáo</div><div class="card__desc">Thiếu dữ liệu tập trung để audit và báo cáo theo từng đợt cập nhật.</div></div>
+            </div>
+
+            <div class="vs-box">
+                <div class="vs-box__side vs-box__side--left">
+                    <div class="vs-box__title">Foreman/Katello giải quyết</div>
+                    <div class="vs-box__body"><ul>
+                        <li>Quản lý content repository tập trung</li>
+                        <li>Tạo Content View, kiểm soát version</li>
+                        <li>Promote content qua DEV → UAT → PROD</li>
+                        <li>Quản lý errata theo host/nhóm host</li>
+                        <li>Inventory trạng thái patch tự động</li>
+                        <li>Host Collection để nhóm server</li>
+                    </ul></div>
+                </div>
+                <div class="vs-box__side vs-box__side--right">
+                    <div class="vs-box__title">Ansible Tower giải quyết</div>
+                    <div class="vs-box__body"><ul>
+                        <li>Workflow orchestration cho patching</li>
+                        <li>Pre-check / post-check tự động</li>
+                        <li>Approval trước khi thực thi</li>
+                        <li>Reboot logic và rolling update</li>
+                        <li>Notification và tích hợp ITSM</li>
+                        <li>Audit trail execution</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 1 -->
+    <section class="section section--alt" id="chuong-1">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 1</div>
+            <h2 class="section__title">Tổng Quan Kiến Trúc</h2>
+            <p class="section__subtitle">Hiểu rõ từng thành phần trong hệ sinh thái Foreman + Katello và cách chúng phối hợp.</p>
+
+            <h3 class="content-h3">Các thành phần chính</h3>
+            <p class="content-p"><strong>Foreman Server</strong> — Trung tâm điều khiển toàn bộ hệ thống. Cung cấp giao diện web, API và quản lý host, provisioning, configuration.</p>
+            <p class="content-p"><strong>Katello Plugin</strong> — Mở rộng Foreman để quản lý content: repositories, content views, lifecycle environments, errata.</p>
+            <p class="content-p"><strong>Smart Proxy / Capsule</strong> — Node trung gian đặt tại các site hoặc vùng mạng khác nhau. Mirror content từ Foreman Server, hỗ trợ host actions, remote execution và cung cấp content cục bộ.</p>
+            <p class="content-p"><strong>Content Host</strong> — Máy chủ Linux đã đăng ký vào Foreman/Katello, nhận content và patch từ hệ thống.</p>
+
+            <h3 class="content-h3">Bảng khái niệm</h3>
+            <table class="comparison-table">
+                <thead><tr><th>Khái niệm</th><th>Hiểu đơn giản</th><th>Vai trò trong patching</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Repository</strong></td><td>Kho gói phần mềm (RPM, DEB...)</td><td>Nguồn content để sync về Katello</td></tr>
+                    <tr><td><strong>Content View</strong></td><td>Snapshot nội dung đã được duyệt</td><td>Kiểm soát version content cho từng nhóm host</td></tr>
+                    <tr><td><strong>Lifecycle Environment</strong></td><td>Tầng môi trường (DEV/UAT/PROD)</td><td>Promote content theo từng giai đoạn</td></tr>
+                    <tr><td><strong>Activation Key</strong></td><td>Bộ cấu hình đăng ký host</td><td>Gắn host vào đúng môi trường + content view</td></tr>
+                    <tr><td><strong>Host Collection</strong></td><td>Nhóm server để thao tác hàng loạt</td><td>Áp errata/package cho nhiều host cùng lúc</td></tr>
+                    <tr><td><strong>Errata</strong></td><td>Bản vá (security, bugfix, enhancement)</td><td>Đơn vị cập nhật có phân loại rõ ràng</td></tr>
+                    <tr><td><strong>Remote Execution</strong></td><td>Chạy lệnh từ xa trên host</td><td>Thực thi patch, script từ giao diện Foreman</td></tr>
+                </tbody>
+            </table>
+
+            <h3 class="content-h3">Sơ đồ kiến trúc tổng thể</h3>
+            <div class="arch-box">
+                <div class="arch-box__title">Foreman + Katello Architecture Overview</div>
+                <div class="arch-flow">
+                    <div class="arch-flow__node arch-flow__node--primary">🌐 Upstream Repositories (RHEL, CentOS, EPEL...)</div>
+                    <div class="arch-flow__arrow">⬇ sync</div>
+                    <div class="arch-flow__node arch-flow__node--primary">📦 Foreman/Katello Server — Content Management</div>
+                    <div class="arch-flow__arrow">⬇ publish & promote</div>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center;">
+                        <div class="arch-flow__node arch-flow__node--secondary" style="min-width:140px;">📋 Content View v1.0</div>
+                        <div class="arch-flow__node arch-flow__node--secondary" style="min-width:140px;">📋 Content View v2.0</div>
+                    </div>
+                    <div class="arch-flow__arrow">⬇ distribute</div>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center;">
+                        <div class="arch-flow__node arch-flow__node--tertiary" style="min-width:120px;">🟢 DEV</div>
+                        <div class="arch-flow__node arch-flow__node--warning" style="min-width:120px;">🟡 UAT</div>
+                        <div class="arch-flow__node arch-flow__node--danger" style="min-width:120px;">🔴 PROD</div>
+                    </div>
+                    <div class="arch-flow__arrow">⬇ register & consume</div>
+                    <div class="arch-flow__node arch-flow__node--success">🖥️ Content Hosts (Linux Servers)</div>
+                </div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">
+                    <ul>
+                        <li><strong>Repository</strong> = kho gốc → <strong>Content View</strong> = snapshot được duyệt → <strong>Lifecycle Env</strong> = tầng môi trường</li>
+                        <li>Host đăng ký qua <strong>Activation Key</strong> để gắn vào đúng môi trường</li>
+                        <li><strong>Smart Proxy/Capsule</strong> giúp mở rộng reach cho multi-site</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 2 -->
+    <section class="section" id="chuong-2">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 2</div>
+            <h2 class="section__title">Tư Duy Patching Với Katello</h2>
+            <p class="section__subtitle">Hiểu luồng content lifecycle từ đồng bộ repository đến áp patch cho host.</p>
+
+            <h3 class="content-h3">Luồng lifecycle patching</h3>
+            <div class="stepper">
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">1</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Đồng bộ Repository</div><div class="stepper__desc">Sync nội dung từ upstream (RHEL, CentOS, EPEL...) về Katello. Đây là nguồn content gốc.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">2</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Tạo Content View</div><div class="stepper__desc">Chọn lọc repositories cần thiết, tạo snapshot nội dung. Content View giống như "bộ lọc nội dung đã kiểm duyệt".</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">3</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Publish Version</div><div class="stepper__desc">Đóng gói Content View thành một version cố định (v1.0, v2.0...). Một khi publish, version đó không đổi.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">4</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Promote qua Lifecycle Environments</div><div class="stepper__desc">Đẩy version đã publish vào DEV → kiểm thử → UAT → xác nhận → PROD. Mỗi tầng chỉ nhận content đã promote.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">5</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Đăng ký Host bằng Activation Key</div><div class="stepper__desc">Host đăng ký vào Foreman/Katello qua Activation Key, tự động gắn vào đúng Lifecycle Environment và Content View.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">6</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Áp Errata / Package Update</div><div class="stepper__desc">Từ giao diện Foreman, xem errata applicable cho từng host hoặc nhóm host, rồi áp dụng qua Remote Execution.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">7</div></div><div class="stepper__content"><div class="stepper__title">Kiểm tra & Báo cáo</div><div class="stepper__desc">Xác nhận host đã nhận patch, kiểm tra errata còn applicable, tạo báo cáo đợt patching.</div></div></div>
+            </div>
+
+            <h3 class="content-h3">Ví dụ thực tế</h3>
+            <div class="usecase-box">
+                <div class="usecase-box__title"><span class="usecase-box__label">Ví dụ 1</span> Promote theo môi trường</div>
+                <div class="usecase-box__body">
+                    <p>Công ty ABC có 3 tầng môi trường: DEV (20 server), UAT (10 server), PROD (50 server). Khi có bản cập nhật mới:</p>
+                    <ul>
+                        <li><strong>Tuần 1:</strong> Publish Content View v3.0 → Promote vào DEV → Đội dev kiểm thử 5 ngày</li>
+                        <li><strong>Tuần 2:</strong> Promote v3.0 vào UAT → Đội QA xác nhận tương thích ứng dụng</li>
+                        <li><strong>Tuần 3:</strong> Promote v3.0 vào PROD → Áp patch theo maintenance window</li>
+                    </ul>
+                    <p>→ PROD <strong>không bao giờ</strong> nhận content chưa qua kiểm thử ở DEV và UAT.</p>
+                </div>
+            </div>
+            <div class="usecase-box">
+                <div class="usecase-box__title"><span class="usecase-box__label">Ví dụ 2</span> Nhóm server khác lịch patch</div>
+                <div class="usecase-box__body">
+                    <p>Nhóm web servers (30 máy) patch vào thứ 7 đầu tháng. Nhóm DB servers (10 máy) patch vào chủ nhật tuần thứ 2. Mỗi nhóm có Content View riêng và Host Collection riêng, cho phép áp lịch patch độc lập mà vẫn kiểm soát tập trung.</p>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Lợi ích chính</h3>
+            <div class="card-grid card-grid--3">
+                <div class="card"><div class="card__icon">🔒</div><div class="card__title">Kiểm soát version</div><div class="card__desc">Mỗi version content là bất biến, có thể rollback nếu cần.</div></div>
+                <div class="card"><div class="card__icon">🛡️</div><div class="card__title">Giảm rủi ro</div><div class="card__desc">Không patch thẳng production. Luôn qua kiểm thử trước.</div></div>
+                <div class="card"><div class="card__icon">📊</div><div class="card__title">Audit tốt hơn</div><div class="card__desc">Biết chính xác version nào đang chạy ở môi trường nào.</div></div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Luồng patching chuẩn: <strong>Sync → Publish CV → Promote DEV → Test → Promote UAT → Verify → Promote PROD → Patch → Report</strong>. Không bao giờ bỏ qua bước kiểm thử.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 3 -->
+    <section class="section section--alt" id="chuong-3">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 3</div>
+            <h2 class="section__title">Content View, Lifecycle Environment, Activation Key</h2>
+            <p class="section__subtitle">Ba khái niệm cốt lõi của Katello mà bạn cần nắm vững trước khi triển khai.</p>
+
+            <h3 class="content-h3">Content View là gì?</h3>
+            <p class="content-p">Content View (CV) là một <strong>"bản chụp nội dung"</strong> từ các repository mà bạn đã chọn. Khi bạn <strong>publish</strong> một CV, nó tạo ra một version cố định — giống như bạn chụp ảnh kho hàng tại thời điểm đó. Host gắn vào CV sẽ chỉ nhận content có trong version đang active.</p>
+            <p class="content-p"><strong>Vì sao quan trọng?</strong> Không có CV, tất cả server sẽ nhận mọi update mới nhất từ upstream mà không qua kiểm soát. CV cho phép bạn "đóng băng" content và chỉ đẩy ra khi đã sẵn sàng.</p>
+
+            <h3 class="content-h3">Lifecycle Environment là gì?</h3>
+            <p class="content-p">Lifecycle Environment (LE) là <strong>tầng môi trường</strong> trong chuỗi promotion. Mặc định luôn có <code>Library</code> (nơi chứa mọi content đã sync). Bạn tạo thêm các tầng: Library → DEV → UAT → PROD. Khi promote CV version vào một LE, các host thuộc LE đó sẽ nhận được content mới.</p>
+
+            <h3 class="content-h3">Activation Key là gì?</h3>
+            <p class="content-p">Activation Key là <strong>bộ cấu hình đăng ký</strong> chứa thông tin: host sẽ vào Lifecycle Environment nào, dùng Content View nào, thuộc Host Collection nào. Khi đăng ký host mới, chỉ cần dùng đúng Activation Key là host tự động gắn vào đúng nơi.</p>
+
+            <h3 class="content-h3">So sánh</h3>
+            <table class="comparison-table">
+                <thead><tr><th>Tiêu chí</th><th>Content View</th><th>Repository</th></tr></thead>
+                <tbody>
+                    <tr><td>Bản chất</td><td>Snapshot có version, bất biến sau publish</td><td>Kho content gốc, thay đổi khi sync</td></tr>
+                    <tr><td>Kiểm soát</td><td>Bạn chọn cho host dùng version nào</td><td>Là nguồn, không trực tiếp gắn host</td></tr>
+                    <tr><td>Promotion</td><td>Có thể promote qua nhiều LE</td><td>Không có khái niệm promote</td></tr>
+                </tbody>
+            </table>
+            <table class="comparison-table" style="margin-top:16px">
+                <thead><tr><th>Lifecycle Environment</th><th>Môi trường vận hành tương ứng</th><th>Mục đích</th></tr></thead>
+                <tbody>
+                    <tr><td>Library</td><td>Kho tổng (nội bộ Katello)</td><td>Chứa tất cả content đã sync</td></tr>
+                    <tr><td>DEV</td><td>Development servers</td><td>Kiểm thử sớm nhất</td></tr>
+                    <tr><td>UAT</td><td>Pre-production / Staging</td><td>Xác nhận tương thích ứng dụng</td></tr>
+                    <tr><td>PROD</td><td>Production servers</td><td>Chỉ nhận content đã verify</td></tr>
+                </tbody>
+            </table>
+
+            <h3 class="content-h3">Sai lầm phổ biến</h3>
+            <div class="callout callout--warning">
+                <div class="callout__title">⚠️ Những lỗi thường gặp</div>
+                <div class="callout__body">
+                    <ul>
+                        <li><strong>Sync xong patch thẳng:</strong> Sync repo rồi áp patch cho host mà không publish/promote Content View → host nhận content không kiểm soát.</li>
+                        <li><strong>Gộp tất cả vào 1 CV:</strong> Mọi loại server dùng cùng 1 Content View → khó quản lý khi cần content khác nhau cho các nhóm.</li>
+                        <li><strong>Không tách non-prod/prod:</strong> DEV và PROD dùng cùng Lifecycle Environment → mất lớp bảo vệ kiểm thử.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Content View = "cái gì được phép cài". Lifecycle Environment = "ở đâu". Activation Key = "host này thuộc về đâu khi đăng ký". Ba thứ này phối hợp tạo nên hệ thống patching có kiểm soát.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 4 -->
+    <section class="section" id="chuong-4">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 4</div>
+            <h2 class="section__title">Errata, Package, Host Collection</h2>
+            <p class="section__subtitle">Quản lý bản vá chi tiết và nhóm server để patch hàng loạt hiệu quả.</p>
+
+            <h3 class="content-h3">Errata là gì?</h3>
+            <p class="content-p">Errata là <strong>đơn vị cập nhật</strong> chứa một hoặc nhiều package fix, được phân loại rõ ràng. Thay vì update "mù" toàn bộ package, bạn chọn áp errata cụ thể theo nhu cầu kinh doanh.</p>
+
+            <table class="comparison-table">
+                <thead><tr><th>Loại Errata</th><th>Mô tả</th><th>Ưu tiên</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>🔴 Security</strong></td><td>Bản vá lỗ hổng bảo mật (CVE)</td><td>Cao nhất — cần áp sớm</td></tr>
+                    <tr><td><strong>🟡 Bugfix</strong></td><td>Sửa lỗi phần mềm</td><td>Trung bình — áp theo lịch</td></tr>
+                    <tr><td><strong>🟢 Enhancement</strong></td><td>Cải tiến tính năng</td><td>Thấp — đánh giá trước khi áp</td></tr>
+                </tbody>
+            </table>
+
+            <h3 class="content-h3">Applicable vs Installable Errata</h3>
+            <div class="vs-box">
+                <div class="vs-box__side vs-box__side--left">
+                    <div class="vs-box__title">Applicable Errata</div>
+                    <div class="vs-box__body">Errata mà host <strong>cần</strong> dựa trên package đang cài, <strong>không phân biệt</strong> Content View đang gắn. Cho thấy đầy đủ bức tranh thiếu hụt.</div>
+                </div>
+                <div class="vs-box__side vs-box__side--right">
+                    <div class="vs-box__title">Installable Errata</div>
+                    <div class="vs-box__body">Errata applicable <strong>và đồng thời có sẵn</strong> trong Content View mà host đang gắn. Đây là errata thực sự cài được ngay.</div>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Host Collection</h3>
+            <p class="content-p">Host Collection là cách <strong>nhóm server</strong> để thao tác hàng loạt. Bạn có thể nhóm theo: ứng dụng (web, DB, middleware), mức độ rủi ro (critical, standard), maintenance window (thứ 7 tuần 1, chủ nhật tuần 2), hoặc team phụ trách.</p>
+
+            <h3 class="content-h3">Ví dụ thực tế</h3>
+            <div class="usecase-box">
+                <div class="usecase-box__title"><span class="usecase-box__label">Use case</span> Patch khẩn 20 web server</div>
+                <div class="usecase-box__body">
+                    <p>Phát hiện CVE nghiêm trọng ảnh hưởng Apache. Quy trình:</p>
+                    <ol class="content-ol"><li>Xác định errata security liên quan trên Katello</li><li>Kiểm tra Host Collection "Web Servers" — 20 máy applicable</li><li>Promote CV chứa errata vào PROD (đã test ở DEV/UAT)</li><li>Áp errata cho Host Collection qua Remote Execution</li><li>Post-check: xác nhận errata không còn applicable</li></ol>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Checklist trước & sau khi patch</h3>
+            <div class="checklist">
+                <div class="checklist__title">✅ Trước khi patch hàng loạt</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác nhận Content View version đã promote đúng environment</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác nhận danh sách errata/package cần áp</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Kiểm tra đã test ở non-prod chưa</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác nhận maintenance window và notification</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Backup hoặc snapshot nếu cần</div>
+            </div>
+            <div class="checklist" style="margin-top:12px">
+                <div class="checklist__title">✅ Sau khi patch</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Kiểm tra errata còn applicable không</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Kiểm tra service/application hoạt động bình thường</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Reboot nếu kernel update yêu cầu</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Ghi nhận kết quả vào báo cáo đợt patching</div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Errata = đơn vị patch có phân loại. Applicable = cần nhưng chưa chắc cài được. Installable = cài được ngay. Host Collection = nhóm server để thao tác hàng loạt. Luôn check trước và sau khi patch.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 5 -->
+    <section class="section section--alt" id="chuong-5">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 5</div>
+            <h2 class="section__title">Remote Execution và Ansible</h2>
+            <p class="section__subtitle">So sánh Foreman Remote Execution với Ansible Tower/AWX và biết khi nào nên dùng cái nào.</p>
+
+            <h3 class="content-h3">Remote Execution trong Foreman</h3>
+            <p class="content-p">Foreman cho phép chạy lệnh từ xa trên host thông qua <strong>Remote Execution (REX)</strong>. Smart Proxy đóng vai trò trung gian, sử dụng SSH hoặc script-based để thực thi lệnh trên host. Bạn có thể áp errata, chạy script, hoặc thực thi Ansible roles trực tiếp từ giao diện Foreman.</p>
+            <p class="content-p">Foreman cũng hỗ trợ chạy Ansible roles như một phần của remote execution jobs — nghĩa là bạn có thể dùng Ansible playbook/role ngay trong Foreman mà không cần Tower riêng cho các tác vụ đơn giản.</p>
+
+            <h3 class="content-h3">Khi nào dùng cái nào?</h3>
+            <ul class="content-ul">
+                <li><strong>Foreman REX:</strong> Tác vụ đơn giản, áp errata, chạy script nhỏ, quản lý package — khi context host đã có sẵn trong Foreman</li>
+                <li><strong>Ansible Tower/AWX:</strong> Workflow phức tạp nhiều bước, cần approval, pre/post-check, rolling update, notification, tích hợp ITSM</li>
+                <li><strong>Kết hợp cả hai:</strong> Tower gọi Foreman API để trigger patch, Foreman cung cấp inventory và errata visibility</li>
+            </ul>
+
+            <h3 class="content-h3">Bảng so sánh chi tiết</h3>
+            <table class="comparison-table">
+                <thead><tr><th>Tiêu chí</th><th>Foreman Remote Execution</th><th>Ansible Tower/AWX</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Mục đích chính</strong></td><td>Thực thi lệnh/patch trên managed host</td><td>Orchestration workflow phức tạp</td></tr>
+                    <tr><td><strong>Thế mạnh</strong></td><td>Tích hợp sâu với content lifecycle</td><td>Workflow engine, approval, notification</td></tr>
+                    <tr><td><strong>Orchestration</strong></td><td>Cơ bản (batch, serial)</td><td>Nâng cao (multi-step, conditional, parallel)</td></tr>
+                    <tr><td><strong>Inventory/Context</strong></td><td>Biết host, errata, content view, lifecycle</td><td>Inventory tĩnh/động, groups linh hoạt</td></tr>
+                    <tr><td><strong>Workflow Approval</strong></td><td>Không có built-in</td><td>Có approval node trong workflow</td></tr>
+                    <tr><td><strong>Reporting</strong></td><td>Báo cáo errata, host status</td><td>Báo cáo job execution, audit log</td></tr>
+                    <tr><td><strong>Patching Lifecycle</strong></td><td>Trực tiếp áp dụng errata từ Content View</td><td>Gọi API Foreman hoặc chạy yum/dnf</td></tr>
+                    <tr><td><strong>Tích hợp quy trình</strong></td><td>Qua API, webhook</td><td>ITSM, Slack, email, webhook, survey</td></tr>
+                </tbody>
+            </table>
+
+            <div class="callout callout--tip">
+                <div class="callout__title">💡 Kết luận quan trọng</div>
+                <div class="callout__body">
+                    <ul>
+                        <li>Foreman/Katello <strong>không thay thế hoàn toàn</strong> Ansible Tower — Tower mạnh ở orchestration và workflow</li>
+                        <li>Tower <strong>không thay thế</strong> lớp content lifecycle của Katello — Tower không quản lý version, errata, promotion</li>
+                        <li><strong>Kết hợp hai hệ thống</strong> sẽ tạo mô hình patching chặt chẽ: Katello quản lý "patch gì", Tower quản lý "patch như thế nào"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Foreman REX = thực thi đơn giản gắn với content lifecycle. Tower/AWX = orchestration workflow phức tạp. Hai hệ thống bổ trợ, không loại trừ nhau.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 6 -->
+    <section class="section" id="chuong-6">
+        <div class="section__container reveal">
+            <div class="section__badge section__badge--purple">📘 Chương 6</div>
+            <h2 class="section__title">Mô Hình Kết Hợp Với Ansible Tower/AWX</h2>
+            <p class="section__subtitle">Xây dựng kiến trúc phối hợp Foreman/Katello với Tower/AWX cho patching doanh nghiệp.</p>
+
+            <h3 class="content-h3">Ba mô hình kết hợp</h3>
+            <div class="card-grid card-grid--3">
+                <div class="card">
+                    <div class="card__icon">🅰️</div>
+                    <div class="card__title">Mô hình A</div>
+                    <div class="card__desc"><strong>Foreman = trung tâm content</strong>, Tower = orchestration. Foreman quản lý repo, CV, lifecycle, errata. Tower điều phối workflow patching end-to-end.</div>
+                </div>
+                <div class="card">
+                    <div class="card__icon">🅱️</div>
+                    <div class="card__title">Mô hình B</div>
+                    <div class="card__desc"><strong>Foreman cho Linux content/errata</strong>, Tower điều phối cả Linux và Windows. Phù hợp khi doanh nghiệp có cả hai nền tảng OS.</div>
+                </div>
+                <div class="card">
+                    <div class="card__icon">🅲</div>
+                    <div class="card__title">Mô hình C</div>
+                    <div class="card__desc"><strong>Foreman theo miền ứng dụng</strong>, Tower chuẩn hóa luồng patch chung. Mỗi team có Foreman riêng, Tower là lớp điều phối.</div>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Use case chi tiết</h3>
+            <div class="accordion" id="usecase-accordion">
+                <div class="accordion__item">
+                    <button class="accordion__trigger">
+                        <span>📋 Use case 1: Patch monthly theo môi trường DEV → UAT → PROD</span>
+                        <span class="accordion__icon">▼</span>
+                    </button>
+                    <div class="accordion__content"><div class="accordion__body">
+                        <p><strong>Bối cảnh:</strong> Công ty XYZ patch hàng tháng, 200 server Linux, 3 môi trường.</p>
+                        <p><strong>Luồng xử lý:</strong></p>
+                        <ol><li>Katello sync repo đầu tháng → publish CV version mới</li><li>Promote vào DEV → đội infra test 3 ngày</li><li>Promote vào UAT → đội app verify 3 ngày</li><li>Tower workflow: approval → pre-check (disk, service) → patch Host Collection "PROD-Batch-1" → reboot → post-check → notify Slack</li><li>Lặp lại cho PROD-Batch-2, PROD-Batch-3 theo maintenance window</li></ol>
+                        <p><strong>Foreman làm:</strong> quản lý content, version, promote, errata visibility, host grouping.</p>
+                        <p><strong>Tower làm:</strong> workflow approval, pre/post check, notification, execution tracking.</p>
+                    </div></div>
+                </div>
+                <div class="accordion__item">
+                    <button class="accordion__trigger">
+                        <span>🚨 Use case 2: Xử lý khẩn CVE severity cao</span>
+                        <span class="accordion__icon">▼</span>
+                    </button>
+                    <div class="accordion__content"><div class="accordion__body">
+                        <p><strong>Bối cảnh:</strong> CVE critical ảnh hưởng OpenSSL, cần patch gấp 48h cho toàn bộ production.</p>
+                        <p><strong>Luồng xử lý:</strong></p>
+                        <ol><li>Katello: sync → publish CV emergency → promote nhanh qua DEV (smoke test) → promote PROD</li><li>Tower: trigger emergency workflow (skip normal approval, chỉ cần CISO approve) → áp errata cho all Host Collections → rolling reboot → post-check → báo cáo</li></ol>
+                        <p><strong>Lợi ích:</strong> Có luồng riêng cho khẩn cấp, vẫn kiểm soát được content version.</p>
+                        <p><strong>Rủi ro cần lưu ý:</strong> Giảm thời gian test → cần post-check kỹ hơn.</p>
+                    </div></div>
+                </div>
+                <div class="accordion__item">
+                    <button class="accordion__trigger">
+                        <span>🕐 Use case 3: Maintenance window khác nhau giữa các nhóm</span>
+                        <span class="accordion__icon">▼</span>
+                    </button>
+                    <div class="accordion__content"><div class="accordion__body">
+                        <p><strong>Bối cảnh:</strong> Web tier patch thứ 7, DB tier patch chủ nhật, middleware patch thứ 2 sau.</p>
+                        <p><strong>Luồng:</strong> Katello quản lý chung Content View, nhưng mỗi nhóm có Host Collection riêng. Tower có 3 workflow schedule khác nhau, mỗi workflow target đúng host group theo lịch.</p>
+                    </div></div>
+                </div>
+                <div class="accordion__item">
+                    <button class="accordion__trigger">
+                        <span>📝 Use case 4: Tích hợp ITSM approval trước khi patch</span>
+                        <span class="accordion__icon">▼</span>
+                    </button>
+                    <div class="accordion__content"><div class="accordion__body">
+                        <p><strong>Bối cảnh:</strong> Mọi change phải có ticket ITSM (ServiceNow/Jira) approve.</p>
+                        <p><strong>Luồng:</strong> Tower workflow bắt đầu bằng approval node → tạo change ticket tự động → chờ approve → execute patching → cập nhật ticket status → close.</p>
+                        <p><strong>Foreman:</strong> Cung cấp danh sách errata, host, content version để đính kèm vào ticket.</p>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="callout callout--purple">
+                <div class="callout__title">🔮 Góc nhìn triển khai thực tế</div>
+                <div class="callout__body">Đa số doanh nghiệp đang có Ansible Tower nên bắt đầu bằng <strong>Mô hình A</strong>: bổ sung Foreman/Katello làm content backbone. Tower tiếp tục là lớp orchestration quen thuộc, còn Katello lấp đầy khoảng trống content lifecycle mà Tower không có.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 7 -->
+    <section class="section section--alt" id="chuong-7">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 7</div>
+            <h2 class="section__title">Kiến Trúc Triển Khai Tham Khảo</h2>
+            <p class="section__subtitle">Sơ đồ kiến trúc tổng thể và luồng patching end-to-end cho doanh nghiệp.</p>
+
+            <div class="arch-box">
+                <div class="arch-box__title">Kiến trúc tham khảo — Foreman/Katello + Tower/AWX</div>
+                <div class="arch-flow">
+                    <div class="arch-flow__node arch-flow__node--primary">🌐 Upstream Repos (RHEL, CentOS, EPEL)</div>
+                    <div class="arch-flow__arrow">⬇</div>
+                    <div class="arch-flow__node arch-flow__node--primary">📦 Foreman/Katello Server (Trung tâm)</div>
+                    <div class="arch-flow__arrow">⬇ mirror content</div>
+                    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+                        <div class="arch-flow__node arch-flow__node--secondary" style="min-width:160px">🔄 Capsule Site A</div>
+                        <div class="arch-flow__node arch-flow__node--secondary" style="min-width:160px">🔄 Capsule Site B</div>
+                    </div>
+                    <div class="arch-flow__arrow">⬇ serve content & REX</div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                        <div class="arch-flow__node arch-flow__node--tertiary" style="min-width:90px">DEV Hosts</div>
+                        <div class="arch-flow__node arch-flow__node--warning" style="min-width:90px">UAT Hosts</div>
+                        <div class="arch-flow__node arch-flow__node--danger" style="min-width:90px">PROD Hosts</div>
+                    </div>
+                    <div class="arch-flow__label" style="margin-top:16px">── Orchestration Layer ──</div>
+                    <div class="arch-flow__node arch-flow__node--success">🤖 Ansible Tower / AWX</div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+                        <div class="arch-flow__node arch-flow__node--warning" style="min-width:100px;padding:8px 16px;">📋 ITSM</div>
+                        <div class="arch-flow__node arch-flow__node--warning" style="min-width:100px;padding:8px 16px;">🔔 Notify</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Luồng patch end-to-end (10 bước)</h3>
+            <div class="stepper">
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">1</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Sync content</div><div class="stepper__desc">Katello đồng bộ repository từ upstream về hệ thống nội bộ.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">2</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Publish Content View</div><div class="stepper__desc">Tạo version mới của Content View với content đã sync.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">3</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Promote sang env mục tiêu</div><div class="stepper__desc">Đẩy version vào DEV → test → UAT → verify → PROD.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">4</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Xác định nhóm host</div><div class="stepper__desc">Chọn Host Collection hoặc nhóm target cho đợt patching.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">5</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Mở workflow patching qua Tower</div><div class="stepper__desc">Trigger workflow trên Tower/AWX, bắt đầu luồng tự động.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">6</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Pre-check</div><div class="stepper__desc">Kiểm tra disk, service, connectivity trước khi patch.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">7</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Áp errata/package</div><div class="stepper__desc">Cài đặt errata hoặc package update trên target hosts.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">8</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Reboot theo policy</div><div class="stepper__desc">Reboot nếu kernel update, rolling reboot theo batch.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">9</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Post-check</div><div class="stepper__desc">Xác nhận service up, application healthy, errata applied.</div></div></div>
+                <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">10</div></div><div class="stepper__content"><div class="stepper__title">Báo cáo kết quả</div><div class="stepper__desc">Tổng hợp kết quả, gửi notification, cập nhật ITSM ticket.</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 8 -->
+    <section class="section" id="chuong-8">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 8</div>
+            <h2 class="section__title">Hướng Dẫn Triển Khai Từ Góc Nhìn Thực Chiến</h2>
+            <p class="section__subtitle">Roadmap triển khai 4 giai đoạn từ lab đến production và những câu hỏi cần trả lời trước.</p>
+
+            <h3 class="content-h3">Roadmap 4 giai đoạn</h3>
+            <div class="paths-grid">
+                <div class="path-card">
+                    <div class="path-card__header"><div class="path-card__label">Giai đoạn 1</div><div class="path-card__title">Lab / POC</div></div>
+                    <div class="path-card__body">
+                        <ul class="content-ul" style="margin:0"><li>Cài đặt Foreman/Katello standalone</li><li>Sync 1-2 repository</li><li>Tạo CV, LE, Activation Key</li><li>Đăng ký 3-5 host test</li><li>Áp thử errata qua UI</li></ul>
+                    </div>
+                </div>
+                <div class="path-card">
+                    <div class="path-card__header path-card__header--b"><div class="path-card__label" style="color:var(--purple-500)">Giai đoạn 2</div><div class="path-card__title">Non-production</div></div>
+                    <div class="path-card__body">
+                        <ul class="content-ul" style="margin:0"><li>Mở rộng repository theo OS thực tế</li><li>Đăng ký host DEV/UAT thật</li><li>Thiết lập luồng promote</li><li>Tích hợp Tower workflow cơ bản</li><li>Xây dựng quy trình patching nội bộ</li></ul>
+                    </div>
+                </div>
+                <div class="path-card">
+                    <div class="path-card__header path-card__header--c"><div class="path-card__label" style="color:var(--blue-500)">Giai đoạn 3</div><div class="path-card__title">Production Rollout</div></div>
+                    <div class="path-card__body">
+                        <ul class="content-ul" style="margin:0"><li>Đăng ký production hosts</li><li>Thiết lập Host Collection theo nhóm</li><li>Tower workflow hoàn chỉnh (approval, pre/post-check)</li><li>Maintenance window rõ ràng</li><li>Notification và báo cáo</li></ul>
+                    </div>
+                </div>
+                <div class="path-card">
+                    <div class="path-card__header"><div class="path-card__label">Giai đoạn 4</div><div class="path-card__title">Chuẩn hóa quy trình</div></div>
+                    <div class="path-card__body">
+                        <ul class="content-ul" style="margin:0"><li>Chuẩn hóa naming convention</li><li>Tài liệu quy trình patching</li><li>Training cho team vận hành</li><li>KPI và metrics patching</li><li>Mở rộng Capsule nếu cần</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="content-h3">Những thứ cần chuẩn bị</h3>
+            <div class="checklist">
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác định hệ điều hành mục tiêu (RHEL, CentOS, Rocky...)</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác định repository nguồn cần sync</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Chuẩn bị network path, DNS, certificate (FQDN cho Foreman)</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác định quyền truy cập và phân quyền</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Thiết kế mô hình Organization / Location trong Foreman</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Quy ước naming convention cho CV, LE, Host Collection</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Xác định lịch patch và maintenance window</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Kế hoạch rollback nếu patch gây lỗi</div>
+                <div class="checklist__item"><div class="checklist__icon">✓</div>Định nghĩa tiêu chí thành công cho mỗi giai đoạn</div>
+            </div>
+
+            <h3 class="content-h3">Câu hỏi cần trả lời trước khi triển khai</h3>
+            <div class="callout callout--note">
+                <div class="callout__title">❓ Thinking Checklist</div>
+                <div class="callout__body">
+                    <ul>
+                        <li>Có bao nhiêu server Linux cần quản lý? Bao nhiêu site/DC?</li>
+                        <li>Đang dùng OS gì? RHEL, CentOS, Rocky, Ubuntu?</li>
+                        <li>Đã có lịch patching cố định chưa? Có maintenance window không?</li>
+                        <li>Đã có Ansible Tower/AWX chưa? Ở mức độ sử dụng nào?</li>
+                        <li>Ai sẽ vận hành hệ thống Foreman/Katello hàng ngày?</li>
+                        <li>Có yêu cầu approval trước khi patch (ITSM, change management) không?</li>
+                        <li>Tiêu chí thành công của dự án patching tập trung là gì?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="remember-box">
+                <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
+                <div class="remember-box__body">Bắt đầu nhỏ (lab/POC), chuẩn hóa quy trình trước khi scale. Không nên triển khai kiến trúc phức tạp ngay từ đầu nếu chưa rõ luồng content lifecycle.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 9 -->
+    <section class="section section--alt" id="chuong-9">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 9</div>
+            <h2 class="section__title">Ưu Điểm, Hạn Chế, Rủi Ro</h2>
+            <p class="section__subtitle">Đánh giá khách quan Foreman/Katello để quyết định có phù hợp với tổ chức bạn hay không.</p>
+
+            <table class="comparison-table">
+                <thead><tr><th>Khía cạnh</th><th>Chi tiết</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>✅ Ưu điểm</strong></td><td>Quản lý content lifecycle chặt chẽ; Errata visibility từng host; Version control rõ ràng; Promotion theo môi trường; Host grouping mạnh; Tích hợp được Ansible; Mã nguồn mở; Cộng đồng lớn</td></tr>
+                    <tr><td><strong>⚠️ Hạn chế</strong></td><td>Đường cong học tập cao; Cài đặt phức tạp; Tốn tài nguyên server; Chủ yếu mạnh với RPM-based distro; Cần người vận hành có kinh nghiệm Linux</td></tr>
+                    <tr><td><strong>🔴 Rủi ro</strong></td><td>Triển khai quá phức tạp ngay đầu dễ thất bại; Thiếu quy trình chuẩn dẫn đến dùng sai; Sync repo lớn cần bandwidth và storage; Upgrade version có thể phức tạp</td></tr>
+                    <tr><td><strong>❌ Không nên dùng khi</strong></td><td>Chỉ có ít server, patch đơn giản; Không có team Linux chuyên trách; Chủ yếu Windows; Không cần lifecycle nghiêm ngặt</td></tr>
+                    <tr><td><strong>🟢 Nên bắt đầu nhỏ khi</strong></td><td>Chưa rõ quy trình patching nội bộ; Chưa chuẩn hóa inventory; Đang dùng Ansible rời rạc muốn nâng cấp dần</td></tr>
+                </tbody>
+            </table>
+
+            <div class="callout callout--purple">
+                <div class="callout__title">🔮 Góc nhìn triển khai thực tế</div>
+                <div class="callout__body">Nếu doanh nghiệp có hàng trăm server, nhiều môi trường, nhiều đợt patch và cần kiểm soát errata + content → Foreman/Katello rất phù hợp. Nếu chỉ có 10-20 server và patch đơn giản → có thể chưa cần đầu tư vào đây.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 10 - FAQ -->
+    <section class="section" id="faq">
+        <div class="section__container reveal">
+            <div class="section__badge">❓ Chương 10</div>
+            <h2 class="section__title">Câu Hỏi Thường Gặp (FAQ)</h2>
+            <p class="section__subtitle">Giải đáp nhanh những thắc mắc phổ biến về Foreman/Katello.</p>
+
+            <div class="accordion" id="faq-accordion">
+                <div class="accordion__item"><button class="accordion__trigger"><span>Foreman khác gì Ansible Tower?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p>Foreman quản lý <strong>server lifecycle và content</strong> (repository, errata, content view, lifecycle environment). Ansible Tower quản lý <strong>automation workflow</strong> (playbook execution, approval, notification). Foreman trả lời "patch gì, cho ai, version nào", Tower trả lời "làm như thế nào, ai duyệt, báo cáo đi đâu".</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Katello có phải chỉ dành cho RHEL không?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p>Không. Katello hỗ trợ nhiều loại content: <strong>RPM</strong> (RHEL, CentOS, Rocky, Fedora), <strong>DEB</strong> (Ubuntu, Debian), <strong>Docker</strong> container, <strong>Ansible Collections</strong>, <strong>Python/Ruby</strong> modules. Tuy nhiên, tính năng errata management hoàn chỉnh nhất với hệ sinh thái RPM.</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Có thể quản lý patch theo môi trường không?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p>Có — đây chính là sức mạnh cốt lõi. Bạn tạo <strong>Lifecycle Environments</strong> (DEV → UAT → PROD), publish Content View và <strong>promote từng version</strong> qua các tầng. PROD chỉ nhận content đã kiểm thử ở tầng thấp hơn.</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Có thể gom host theo nhóm để patch hàng loạt không?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p>Có — dùng <strong>Host Collection</strong>. Bạn nhóm server theo ứng dụng, tier, maintenance window hoặc bất kỳ tiêu chí nào, sau đó áp errata/package cho cả nhóm đó cùng lúc.</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Có thể xem host thiếu errata nào không?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p>Có — Foreman/Katello cung cấp dashboard hiển thị <strong>applicable errata</strong> (errata host cần) và <strong>installable errata</strong> (errata có thể cài ngay từ Content View hiện tại) cho từng host hoặc từng nhóm.</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Có bắt buộc bỏ Ansible Tower khi dùng Foreman?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p><strong>Hoàn toàn không.</strong> Hai hệ thống bổ trợ nhau. Foreman/Katello quản lý content lifecycle, Tower quản lý orchestration. Thực tế phần lớn doanh nghiệp dùng song song cả hai.</p></div></div></div>
+                <div class="accordion__item"><button class="accordion__trigger"><span>Foreman/Katello có phù hợp làm nền tảng patching tập trung?</span><span class="accordion__icon">▼</span></button><div class="accordion__content"><div class="accordion__body"><p><strong>Rất phù hợp</strong> nếu bạn cần: kiểm soát content version, promote theo môi trường, quản lý errata chi tiết, nhóm host để patch hàng loạt, và audit lịch sử patching. Đây là nền tảng được thiết kế chính xác cho mục đích này.</p></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHƯƠNG 11 -->
+    <section class="section section--alt" id="chuong-11">
+        <div class="section__container reveal">
+            <div class="section__badge">📘 Chương 11</div>
+            <h2 class="section__title">Hướng Dẫn Cài Đặt: Standalone và Cluster HA / Scale-out</h2>
+            <p class="section__subtitle">Chọn mô hình phù hợp với quy mô và giai đoạn triển khai của doanh nghiệp.</p>
+
+            <div class="tabs" id="install-tabs">
+                <div class="tabs__nav">
+                    <button class="tabs__btn active" data-tab="standalone">A. Standalone</button>
+                    <button class="tabs__btn" data-tab="ha">B. HA / Scale-out</button>
+                    <button class="tabs__btn" data-tab="compare">C. So sánh</button>
+                    <button class="tabs__btn" data-tab="recommend">D. Khuyến nghị</button>
+                    <button class="tabs__btn" data-tab="checklist-install">E. Checklist</button>
+                    <button class="tabs__btn" data-tab="enterprise-view">F. Góc nhìn DN</button>
+                </div>
+
+                <!-- TAB A: Standalone -->
+                <div class="tabs__panel active" id="tab-standalone">
+                    <h3 class="content-h3">Mô hình Standalone</h3>
+                    <p class="content-p">Standalone là mô hình triển khai <strong>toàn bộ Foreman + Katello trên một server duy nhất</strong>. Server này đóng vai trò vừa quản lý content, vừa là content source, vừa xử lý remote execution.</p>
+
+                    <h4 class="content-h4">Khi nào nên chọn Standalone?</h4>
+                    <ul class="content-ul"><li>Lab / học tập / POC</li><li>Doanh nghiệp nhỏ hoặc giai đoạn đầu triển khai</li><li>Số lượng host dưới 300</li><li>Chỉ có một site / một DC chính</li></ul>
+
+                    <div class="arch-box">
+                        <div class="arch-box__title">Kiến trúc Standalone</div>
+                        <div class="arch-flow">
+                            <div class="arch-flow__node arch-flow__node--primary">🌐 Upstream Repos</div>
+                            <div class="arch-flow__arrow">⬇ sync</div>
+                            <div class="arch-flow__node arch-flow__node--primary">📦 Foreman/Katello Server (All-in-one)</div>
+                            <div class="arch-flow__arrow">⬇ content + REX</div>
+                            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                                <div class="arch-flow__node arch-flow__node--tertiary" style="min-width:80px">DEV</div>
+                                <div class="arch-flow__node arch-flow__node--warning" style="min-width:80px">UAT</div>
+                                <div class="arch-flow__node arch-flow__node--danger" style="min-width:80px">PROD</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vs-box">
+                        <div class="vs-box__side vs-box__side--left"><div class="vs-box__title">✅ Ưu điểm</div><div class="vs-box__body"><ul><li>Dễ triển khai, ít thành phần</li><li>Dễ học, phù hợp POC</li><li>Chi phí hạ tầng thấp</li><li>Chuẩn hóa quy trình trước khi scale</li></ul></div></div>
+                        <div class="vs-box__side vs-box__side--right"><div class="vs-box__title">⚠️ Hạn chế</div><div class="vs-box__body"><ul><li>Điểm đơn lẻ (single point of failure)</li><li>Khó scale khi nhiều site</li><li>Có thể bottleneck khi host tăng</li><li>Bảo trì = downtime toàn hệ thống</li></ul></div></div>
+                    </div>
+
+                    <div class="callout callout--tip">
+                        <div class="callout__title">💡 Lưu ý</div>
+                        <div class="callout__body">Standalone không có nghĩa là chỉ dùng cho lab. Với thiết kế phù hợp (backup, monitoring, sizing đúng), mô hình standalone vẫn có thể phục vụ production nhỏ hiệu quả.</div>
+                    </div>
+                </div>
+
+                <!-- TAB B: HA -->
+                <div class="tabs__panel" id="tab-ha">
+                    <h3 class="content-h3">Mô hình HA / Scale-out</h3>
+                    <p class="content-p">Mô hình này không nhất thiết là "Foreman active-active toàn bộ", mà thường là kiến trúc <strong>mở rộng thông qua Smart Proxy / Capsule</strong>, load balancing và phân tán content distribution.</p>
+
+                    <h4 class="content-h4">Khi nào cần?</h4>
+                    <ul class="content-ul"><li>Nhiều site / nhiều DC</li><li>Số lượng host lớn (500+)</li><li>Cần content distribution gần host</li><li>Cần giảm downtime khi bảo trì từng thành phần</li><li>Patching theo site/vùng</li></ul>
+
+                    <div class="arch-box">
+                        <div class="arch-box__title">Kiến trúc HA / Scale-out</div>
+                        <div class="arch-flow">
+                            <div class="arch-flow__node arch-flow__node--primary">📦 Foreman/Katello Server (Trung tâm)</div>
+                            <div class="arch-flow__arrow">⬇ replicate content</div>
+                            <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+                                <div class="arch-flow__node arch-flow__node--secondary" style="min-width:140px">🔄 Capsule DC-1</div>
+                                <div class="arch-flow__node arch-flow__node--secondary" style="min-width:140px">🔄 Capsule DC-2</div>
+                                <div class="arch-flow__node arch-flow__node--secondary" style="min-width:140px">🔄 Capsule DR</div>
+                            </div>
+                            <div class="arch-flow__arrow">⬇ local content & REX</div>
+                            <div class="arch-flow__node arch-flow__node--success">🖥️ Host groups per site</div>
+                        </div>
+                    </div>
+
+                    <h4 class="content-h4">Vai trò Smart Proxy / Capsule</h4>
+                    <ul class="content-ul">
+                        <li>Mirror content từ node trung tâm</li>
+                        <li>Cung cấp content cục bộ cho host</li>
+                        <li>Hỗ trợ remote execution gần host</li>
+                        <li>Giảm tải bandwidth cho node trung tâm</li>
+                        <li>Phù hợp cho multi-site, multi-network segment</li>
+                    </ul>
+
+                    <div class="callout callout--warning">
+                        <div class="callout__title">⚠️ Lưu ý quan trọng</div>
+                        <div class="callout__body">Khi nói "cluster HA", cần hiểu đây là kiến trúc <strong>tăng tính sẵn sàng và scale-out</strong>, không nên đơn giản hóa thành "cài 2 node là HA hoàn chỉnh". Foreman Server vẫn là trung tâm điều phối, Capsule giúp mở rộng reach.</div>
+                    </div>
+                </div>
+
+                <!-- TAB C: So sánh -->
+                <div class="tabs__panel" id="tab-compare">
+                    <h3 class="content-h3">So sánh Standalone vs HA / Scale-out</h3>
+                    <table class="comparison-table">
+                        <thead><tr><th>Tiêu chí</th><th>Standalone</th><th>HA / Scale-out</th></tr></thead>
+                        <tbody>
+                            <tr><td>Độ phức tạp</td><td>Thấp</td><td>Trung bình → Cao</td></tr>
+                            <tr><td>Số thành phần</td><td>1 server</td><td>1 server + N capsule</td></tr>
+                            <tr><td>Chi phí hạ tầng</td><td>Thấp</td><td>Trung bình → Cao</td></tr>
+                            <tr><td>Dễ vận hành</td><td>Dễ</td><td>Cần kinh nghiệm</td></tr>
+                            <tr><td>Khả năng mở rộng</td><td>Hạn chế</td><td>Tốt (thêm Capsule)</td></tr>
+                            <tr><td>Multi-site</td><td>Không phù hợp</td><td>Rất phù hợp</td></tr>
+                            <tr><td>Mức sẵn sàng</td><td>Thấp (SPOF)</td><td>Cao hơn</td></tr>
+                            <tr><td>Phù hợp POC</td><td>✅ Rất phù hợp</td><td>❌ Quá phức tạp</td></tr>
+                            <tr><td>Phù hợp prod nhỏ</td><td>✅ Được</td><td>Có thể chưa cần</td></tr>
+                            <tr><td>Phù hợp prod lớn</td><td>⚠️ Hạn chế</td><td>✅ Rất phù hợp</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TAB D: Khuyến nghị -->
+                <div class="tabs__panel" id="tab-recommend">
+                    <h3 class="content-h3">Khuyến nghị thực chiến</h3>
+                    <div class="stepper">
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">1</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Bắt đầu bằng Standalone</div><div class="stepper__desc">Hiểu luồng content lifecycle trước. Chuẩn hóa CV, LE, Host Collection, patch policy.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">2</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Ổn định quy trình</div><div class="stepper__desc">Khi luồng patching đã rõ ràng, naming convention chuẩn, team đã quen vận hành.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">3</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Mở rộng Capsule</div><div class="stepper__desc">Thêm Capsule cho site lớn hoặc vùng mạng xa. Host đăng ký về Capsule gần nhất.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">4</div></div><div class="stepper__content"><div class="stepper__title">Scale-out production</div><div class="stepper__desc">Hoàn thiện mô hình multi-site, tích hợp Tower/AWX, ITSM, monitoring.</div></div></div>
+                    </div>
+                    <div class="callout callout--tip">
+                        <div class="callout__title">💡 Nguyên tắc vàng</div>
+                        <div class="callout__body">Ưu tiên chuẩn hóa <strong>quy trình</strong> (lifecycle, content view, host grouping, maintenance window, approval workflow) trước khi scale-out <strong>hạ tầng</strong>.</div>
+                    </div>
+                </div>
+
+                <!-- TAB E: Checklist -->
+                <div class="tabs__panel" id="tab-checklist-install">
+                    <h3 class="content-h3">Checklist triển khai</h3>
+                    <h4 class="content-h4">Standalone</h4>
+                    <div class="checklist">
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>DNS/FQDN cho Foreman server</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Certificate / SSL</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Storage cho content (tối thiểu 200GB+ tùy repo)</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Sizing: 4 CPU, 20GB RAM, SSD khuyến nghị</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Network path đến hosts</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Kế hoạch backup/restore</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Monitoring và log</div>
+                    </div>
+                    <h4 class="content-h4">HA / Scale-out</h4>
+                    <div class="checklist">
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Tất cả checklist Standalone +</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>DNS/FQDN cho mỗi Capsule</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Network path giữa Foreman ↔ Capsule</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Storage cho content trên mỗi Capsule</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Bandwidth sync giữa node trung tâm và Capsule</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Kế hoạch upgrade từng thành phần</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Tích hợp Tower/AWX cho orchestration</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Load balancer nếu cần</div>
+                    </div>
+                </div>
+
+                <!-- TAB F: Góc nhìn DN -->
+                <div class="tabs__panel" id="tab-enterprise-view">
+                    <h3 class="content-h3">Góc nhìn triển khai doanh nghiệp</h3>
+                    <p class="content-p">Nếu doanh nghiệp <strong>đã có Ansible Tower</strong>, nên bắt đầu bằng: bổ sung Foreman/Katello standalone làm content backbone. Tower tiếp tục làm orchestration. Sau đó mở rộng dần.</p>
+
+                    <h4 class="content-h4">Lộ trình khuyến nghị</h4>
+                    <div class="stepper">
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">1</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Standalone Lab</div><div class="stepper__desc">Dựng Foreman/Katello, sync repo, tạo CV/LE, test patching flow cơ bản.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">2</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Standalone Non-prod</div><div class="stepper__desc">Đăng ký host DEV/UAT thật, tích hợp Tower workflow, chuẩn hóa quy trình.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">3</div><div class="stepper__connector"></div></div><div class="stepper__content"><div class="stepper__title">Capsule cho site lớn</div><div class="stepper__desc">Thêm Capsule cho DC/site có nhiều host, host nhận content cục bộ.</div></div></div>
+                        <div class="stepper__item"><div class="stepper__line"><div class="stepper__dot">4</div></div><div class="stepper__content"><div class="stepper__title">Scale-out Production</div><div class="stepper__desc">Hoàn thiện mô hình end-to-end, ITSM, monitoring, đào tạo team.</div></div></div>
+                    </div>
+
+                    <div class="callout callout--purple">
+                        <div class="callout__title">🔮 Tóm tắt</div>
+                        <div class="callout__body">Foreman/Katello đóng vai trò <strong>content backbone</strong>. Tower/AWX đóng vai trò <strong>orchestration engine</strong>. Bắt đầu standalone, chuẩn hóa quy trình, rồi mới scale-out. Đây là cách tiếp cận an toàn và hiệu quả nhất.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHỤ LỤC -->
+    <section class="section" id="phu-luc">
+        <div class="section__container reveal">
+            <div class="section__badge">📎 Phụ lục</div>
+            <h2 class="section__title">Phụ Lục</h2>
+            <p class="section__subtitle">Glossary, checklist, template và tài liệu tham khảo bổ sung.</p>
+
+            <div class="tabs" id="appendix-tabs">
+                <div class="tabs__nav">
+                    <button class="tabs__btn active" data-tab="glossary">A. Glossary</button>
+                    <button class="tabs__btn" data-tab="readiness">B. Checklist sẵn sàng</button>
+                    <button class="tabs__btn" data-tab="template-uc">C. Mẫu Use Case</button>
+                    <button class="tabs__btn" data-tab="template-arch">D. Mẫu Kiến trúc</button>
+                </div>
+
+                <div class="tabs__panel active" id="tab-glossary">
+                    <table class="comparison-table">
+                        <thead><tr><th>Thuật ngữ</th><th>Tiếng Việt / Giải thích</th></tr></thead>
+                        <tbody>
+                            <tr><td>Foreman</td><td>Nền tảng quản lý vòng đời server mã nguồn mở</td></tr>
+                            <tr><td>Katello</td><td>Plugin quản lý content (repo, errata, content view)</td></tr>
+                            <tr><td>Smart Proxy / Capsule</td><td>Node trung gian phân phối content và thực thi từ xa</td></tr>
+                            <tr><td>Repository</td><td>Kho gói phần mềm (RPM, DEB...)</td></tr>
+                            <tr><td>Content View (CV)</td><td>Bản chụp nội dung đã kiểm duyệt, có version</td></tr>
+                            <tr><td>Lifecycle Environment (LE)</td><td>Tầng môi trường: Library → DEV → UAT → PROD</td></tr>
+                            <tr><td>Activation Key</td><td>Bộ cấu hình đăng ký host vào đúng CV + LE</td></tr>
+                            <tr><td>Host Collection</td><td>Nhóm server để thao tác hàng loạt</td></tr>
+                            <tr><td>Errata</td><td>Bản vá: Security / Bugfix / Enhancement</td></tr>
+                            <tr><td>Applicable Errata</td><td>Errata host cần, không phân biệt CV</td></tr>
+                            <tr><td>Installable Errata</td><td>Errata cần và có sẵn trong CV hiện tại</td></tr>
+                            <tr><td>Remote Execution (REX)</td><td>Chạy lệnh/script từ xa trên host qua Foreman</td></tr>
+                            <tr><td>Publish</td><td>Đóng gói CV thành version cố định</td></tr>
+                            <tr><td>Promote</td><td>Đẩy CV version vào Lifecycle Environment tiếp theo</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tabs__panel" id="tab-readiness">
+                    <h3 class="content-h3">Checklist đánh giá mức sẵn sàng</h3>
+                    <div class="checklist">
+                        <div class="checklist__title">Hạ tầng</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Có server đủ tài nguyên cho Foreman (4CPU/20GB RAM/200GB+)</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>DNS và FQDN đã sẵn sàng</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Network cho phép Foreman ↔ hosts communication</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Bandwidth đủ để sync repository</div>
+                    </div>
+                    <div class="checklist" style="margin-top:16px">
+                        <div class="checklist__title">Quy trình</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Đã xác định OS target và repo cần sync</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Đã phác thảo luồng lifecycle (DEV → UAT → PROD)</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Đã xác định nhóm host và maintenance window</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Có người chịu trách nhiệm vận hành</div>
+                        <div class="checklist__item"><div class="checklist__icon">✓</div>Đã có kế hoạch tích hợp Tower/AWX (nếu có)</div>
+                    </div>
+                </div>
+
+                <div class="tabs__panel" id="tab-template-uc">
+                    <h3 class="content-h3">Mẫu Use Case Patching Tiêu Chuẩn</h3>
+                    <div class="code-block">
+                        <div class="code-block__header"><span>📋 Template Use Case</span><button class="code-copy" onclick="copyCode(this)">📋 Copy</button></div>
+                        <div class="code-block__body"><pre>
+USE CASE: [Tên use case]
+──────────────────────────────
+Bối cảnh:     [Mô tả tình huống]
+Scope:        [Số host, OS, môi trường]
+Trigger:      [Điều kiện bắt đầu]
+
+LUỒNG XỬ LÝ:
+1. [Hệ thống nào] → [Hành động gì]
+2. [Hệ thống nào] → [Hành động gì]
+3. ...
+
+FOREMAN/KATELLO LÀM:
+- [Trách nhiệm cụ thể]
+
+TOWER/AWX LÀM:
+- [Trách nhiệm cụ thể]
+
+LỢI ÍCH:
+- [Lợi ích 1]
+- [Lợi ích 2]
+
+RỦI RO CẦN LƯU Ý:
+- [Rủi ro 1]</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabs__panel" id="tab-template-arch">
+                    <h3 class="content-h3">Mẫu Kiến Trúc Kết Hợp</h3>
+                    <div class="arch-box">
+                        <div class="arch-box__title">Template: Foreman/Katello + Tower/AWX</div>
+                        <div class="arch-flow">
+                            <div class="arch-flow__node arch-flow__node--primary">📦 Foreman/Katello (Content Backbone)</div>
+                            <div class="arch-flow__label">sync → publish → promote</div>
+                            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                                <div class="arch-flow__node arch-flow__node--secondary" style="min-width:120px">Capsule A</div>
+                                <div class="arch-flow__node arch-flow__node--secondary" style="min-width:120px">Capsule B</div>
+                            </div>
+                            <div class="arch-flow__label">content + REX</div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                                <div class="arch-flow__node arch-flow__node--tertiary" style="min-width:60px;padding:8px 12px">DEV</div>
+                                <div class="arch-flow__node arch-flow__node--warning" style="min-width:60px;padding:8px 12px">UAT</div>
+                                <div class="arch-flow__node arch-flow__node--danger" style="min-width:60px;padding:8px 12px">PROD</div>
+                            </div>
+                            <div class="arch-flow__label" style="margin-top:16px">── Orchestration ──</div>
+                            <div class="arch-flow__node arch-flow__node--success">🤖 Tower/AWX (Workflow Engine)</div>
+                            <div class="arch-flow__label">pre-check → patch → reboot → post-check → report</div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                                <div class="arch-flow__node arch-flow__node--warning" style="min-width:70px;padding:6px 10px">ITSM</div>
+                                <div class="arch-flow__node arch-flow__node--warning" style="min-width:70px;padding:6px 10px">Slack</div>
+                                <div class="arch-flow__node arch-flow__node--warning" style="min-width:70px;padding:6px 10px">Email</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CẬP NHẬT TÀI LIỆU -->
+    <section class="section section--alt" id="cap-nhat">
+        <div class="section__container reveal">
+            <div class="section__badge">📝 Cập nhật</div>
+            <h2 class="section__title">Cập Nhật Tài Liệu</h2>
+            <p class="section__subtitle">Lịch sử thay đổi và phiên bản tài liệu.</p>
+            <div class="update-log">
+                <div class="update-log__item"><div class="update-log__date">2026-03-12</div><div class="update-log__text"><strong>v1.0</strong> — Phiên bản đầu tiên. Bao gồm 11 chương, FAQ, phụ lục và hướng dẫn triển khai.</div></div>
+            </div>
+        </div>
+    </section>
+
+    </main>
+    </div><!-- end main-layout -->
+
+    <!-- CTA SECTION -->
+    <section class="cta-section">
+        <h2 class="cta-section__title">Bắt đầu xây dựng nền tảng patching tập trung</h2>
+        <p class="cta-section__desc">Hãy bắt đầu từ một phạm vi nhỏ, kiểm soát content lifecycle rõ ràng và kết hợp Ansible Tower/AWX cho orchestration để tạo quy trình patching an toàn, có thể mở rộng.</p>
+        <div class="cta-section__buttons">
+            <a href="#chuong-8" class="btn btn--primary btn--lg">📋 Xem lộ trình triển khai</a>
+            <a href="#phu-luc" class="btn btn--secondary btn--lg">📥 Tải checklist đánh giá</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer__inner">
+            <div>
+                <div class="footer__brand-name">NMH Docs — Foreman + Katello</div>
+                <div class="footer__brand-desc">Tài liệu thực chiến về patching tập trung với Foreman, Katello và Ansible Tower/AWX. Tạo bởi NMH để cá nhân hóa kiến thức vận hành doanh nghiệp.</div>
+            </div>
+            <div>
+                <div class="footer__heading">Liên kết</div>
+                <a href="#hero" class="footer__link">🏠 Trang chủ</a>
+                <a href="#chuong-1" class="footer__link">📘 Kiến trúc</a>
+                <a href="#chuong-6" class="footer__link">🤖 Tower/AWX</a>
+                <a href="#faq" class="footer__link">❓ FAQ</a>
+            </div>
+            <div>
+                <div class="footer__heading">Liên hệ</div>
+                <a href="https://github.com/nmhieu301" target="_blank" class="footer__link">🔗 GitHub</a>
+                <a href="https://www.facebook.com/nm.hieu3001" target="_blank" class="footer__link">📘 Facebook</a>
+                <a href="mailto:nmh.hieu3001@gmail.com" class="footer__link">📧 nmh.hieu3001@gmail.com</a>
+            </div>
+        </div>
+        <div class="footer__bottom">© 2026 NMH — Tài liệu cá nhân hóa. Được xây dựng bằng HTML/CSS/JS thuần. Deploy trên GitHub Pages.</div>
+    </footer>
+
+    </div><!-- end page-wrapper -->
+
+    <script src="script.js"></script>
+</body>
+</html>
