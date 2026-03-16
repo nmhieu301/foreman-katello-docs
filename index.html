@@ -24,7 +24,7 @@
                 <a href="#gioi-thieu" class="header__nav-link">Giới thiệu</a>
                 <a href="#bai-toan" class="header__nav-link">Bài toán</a>
                 <a href="#chuong-1" class="header__nav-link">Kiến trúc</a>
-                <a href="#chuong-5" class="header__nav-link">Ansible</a>
+                <a href="#chuong-5" class="header__nav-link">Puppet & Ansible</a>
                 <a href="#chuong-7" class="header__nav-link">Triển khai</a>
                 <a href="#chuong-11" class="header__nav-link">Cài đặt</a>
                 <a href="#faq" class="header__nav-link">FAQ</a>
@@ -46,7 +46,7 @@
         <a href="#chuong-2" class="mobile-nav__link">CH2 — Tư duy patching</a>
         <a href="#chuong-3" class="mobile-nav__link">CH3 — Content View & Lifecycle</a>
         <a href="#chuong-4" class="mobile-nav__link">CH4 — Errata & Host Collection</a>
-        <a href="#chuong-5" class="mobile-nav__link">CH5 — Remote Execution & Ansible</a>
+        <a href="#chuong-5" class="mobile-nav__link">CH5 — Remote Execution, Puppet & Ansible</a>
         <a href="#chuong-6" class="mobile-nav__link">CH6 — Kết hợp Tower/AWX</a>
         <a href="#chuong-7" class="mobile-nav__link">CH7 — Kiến trúc tham khảo</a>
         <a href="#chuong-8" class="mobile-nav__link">CH8 — Triển khai thực chiến</a>
@@ -107,7 +107,7 @@
             <a href="#chuong-2" class="sidebar__link">CH2. Tư duy patching</a>
             <a href="#chuong-3" class="sidebar__link">CH3. Content View & Lifecycle</a>
             <a href="#chuong-4" class="sidebar__link">CH4. Errata & Host Collection</a>
-            <a href="#chuong-5" class="sidebar__link">CH5. Remote Execution & Ansible</a>
+            <a href="#chuong-5" class="sidebar__link">CH5. Remote Execution, Puppet & Ansible</a>
             <a href="#chuong-6" class="sidebar__link">CH6. Kết hợp Tower/AWX</a>
             <div class="sidebar__divider"></div>
             <a href="#chuong-7" class="sidebar__link">CH7. Kiến trúc tham khảo</a>
@@ -129,13 +129,30 @@
         <div class="section__container reveal">
             <div class="section__badge">📖 Giới thiệu</div>
             <h2 class="section__title">Giới thiệu ngắn cho người mới</h2>
-            <p class="section__subtitle">Hiểu nhanh Foreman, Katello và vì sao chúng phù hợp cho bài toán patching tập trung trong doanh nghiệp.</p>
+            <p class="section__subtitle">Hiểu nhanh Foreman, Katello, Puppet và vì sao chúng phù hợp cho bài toán patching tập trung trong doanh nghiệp.</p>
 
             <h3 class="content-h3">Foreman là gì?</h3>
             <p class="content-p"><strong>Foreman</strong> là nền tảng mã nguồn mở quản lý vòng đời máy chủ (server lifecycle management). Nó giúp bạn quản lý tập trung việc provisioning, cấu hình và giám sát hàng trăm, thậm chí hàng ngàn máy chủ Linux từ một giao diện duy nhất. Hãy hình dung Foreman như một "trung tâm điều khiển" nơi bạn có thể thấy toàn bộ hệ thống, biết server nào đang chạy gì, và thực hiện hành động hàng loạt một cách có kiểm soát.</p>
 
             <h3 class="content-h3">Katello là gì?</h3>
             <p class="content-p"><strong>Katello</strong> là plugin mở rộng cho Foreman, chuyên về quản lý content (nội dung phần mềm). Katello cho phép bạn đồng bộ repository, tạo snapshot nội dung (Content View), quản lý errata (bản vá bảo mật, bugfix), và kiểm soát luồng cập nhật phần mềm qua các môi trường khác nhau như DEV → UAT → PROD. Nói đơn giản: nếu Foreman là "trung tâm quản lý server", thì Katello là "kho nội dung và bản vá được kiểm soát chặt chẽ".</p>
+
+            <h3 class="content-h3">Puppet là gì?</h3>
+            <p class="content-p"><strong>Puppet</strong> là công cụ quản lý cấu hình (Configuration Management) cho phép bạn định nghĩa trạng thái mong muốn của hệ thống dưới dạng mã (Infrastructure as Code). Trong hệ sinh thái Foreman, Puppet đóng vai trò <strong>"người gác cổng cấu hình"</strong> — đảm bảo mọi server luôn đúng chuẩn: đúng file config, đúng service chạy, đúng user/permission, đúng package version. Puppet hoạt động theo mô hình <strong>agent-server</strong>: Puppet Agent chạy trên mỗi host, định kỳ kiểm tra và đồng bộ cấu hình với Puppet Server.</p>
+
+            <h3 class="content-h3">Foreman + Puppet: Kết hợp hoàn hảo</h3>
+            <p class="content-p">Foreman tích hợp sâu với Puppet để quản lý Configuration Management. Khi kết hợp, Foreman trở thành <strong>External Node Classifier (ENC)</strong> cho Puppet — nghĩa là Foreman quyết định host nào nhận Puppet class/module nào, với parameter gì. Điều này giúp quản lý cấu hình hàng trăm server từ giao diện web Foreman thay vì phải sửa file YAML thủ công.</p>
+
+            <div class="callout callout--info">
+                <div class="callout__title">🔗 Mối quan hệ Foreman — Puppet — Ansible</div>
+                <div class="callout__body">
+                    <ul>
+                        <li><strong>Puppet:</strong> Configuration Management — đảm bảo server đúng chuẩn 24/7 (desired state). Phù hợp cho compliance, drift detection.</li>
+                        <li><strong>Ansible:</strong> Orchestration & Ad-hoc — thực thi task theo yêu cầu (patching, deployment). Phù hợp cho workflow, patching.</li>
+                        <li><strong>Foreman:</strong> Quản lý tập trung cả Puppet classes lẫn Ansible roles — một giao diện duy nhất cho mọi thứ.</li>
+                    </ul>
+                </div>
+            </div>
 
             <h3 class="content-h3">Vì sao phù hợp cho patching tập trung?</h3>
             <p class="content-p">Trong doanh nghiệp, việc cập nhật phần mềm (patching) không đơn giản là chạy <code>yum update</code> trên từng server. Bạn cần:</p>
@@ -484,8 +501,8 @@
     <section class="section section--alt" id="chuong-5">
         <div class="section__container reveal">
             <div class="section__badge">📘 Chương 5</div>
-            <h2 class="section__title">Remote Execution và Ansible</h2>
-            <p class="section__subtitle">So sánh Foreman Remote Execution với Ansible Tower/AWX và biết khi nào nên dùng cái nào.</p>
+            <h2 class="section__title">Remote Execution, Puppet và Ansible</h2>
+            <p class="section__subtitle">So sánh ba công cụ cấu hình và thực thi: Foreman REX, Puppet và Ansible Tower/AWX — khi nào dùng cái nào.</p>
 
             <h3 class="content-h3">Remote Execution trong Foreman</h3>
             <p class="content-p">Foreman cho phép chạy lệnh từ xa trên host thông qua <strong>Remote Execution (REX)</strong>. Smart Proxy đóng vai trò trung gian, sử dụng SSH hoặc script-based để thực thi lệnh trên host. Bạn có thể áp errata, chạy script, hoặc thực thi Ansible roles trực tiếp từ giao diện Foreman.</p>
@@ -513,20 +530,58 @@
                 </tbody>
             </table>
 
+            <h3 class="content-h3">Puppet trong hệ sinh thái Foreman</h3>
+            <p class="content-p"><strong>Puppet</strong> là thành phần quan trọng thứ ba trong bộ công cụ quản trị server. Nếu Foreman REX và Ansible thực thi <em>hành động</em> (patching, deploy), thì Puppet đảm bảo <em>trạng thái</em> (configuration drift detection, compliance enforcement) liên tục 24/7.</p>
+
+            <h4 class="content-h4">Puppet hoạt động như thế nào với Foreman?</h4>
+            <ul class="content-ul">
+                <li><strong>Foreman là ENC (External Node Classifier):</strong> Foreman quyết định mỗi host nhận Puppet classes nào, với parameter gì — tất cả quản lý qua giao diện web</li>
+                <li><strong>Puppet Agent → Puppet Server → Foreman:</strong> Agent trên host check-in định kỳ (mặc định 30 phút), áp dụng catalog từ Puppet Server, báo cáo kết quả về Foreman</li>
+                <li><strong>Smart Proxy tích hợp Puppet CA:</strong> Foreman Smart Proxy quản lý Puppet Certificate Authority, tự động ký cert khi host đăng ký mới</li>
+                <li><strong>Config Groups:</strong> Gom nhiều Puppet classes thành nhóm (ví dụ: "baseline-security", "web-server-config") để gán nhanh cho Host Groups</li>
+            </ul>
+
+            <h4 class="content-h4">Puppet vs Ansible — Khi nào dùng cái nào?</h4>
+            <table class="comparison-table">
+                <thead><tr><th>Tiêu chí</th><th>Puppet</th><th>Ansible</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Mô hình</strong></td><td>Agent-based (Puppet Agent chạy trên host)</td><td>Agentless (SSH)</td></tr>
+                    <tr><td><strong>Cách hoạt động</strong></td><td>Desired State — liên tục enforce cấu hình</td><td>Imperative — thực thi khi được gọi</td></tr>
+                    <tr><td><strong>Drift Detection</strong></td><td>✅ Tự phát hiện và sửa khi cấu hình bị thay đổi</td><td>❌ Chỉ check khi chạy playbook</td></tr>
+                    <tr><td><strong>Phù hợp cho</strong></td><td>Baseline security, compliance, OS hardening</td><td>Patching, deployment, orchestration</td></tr>
+                    <tr><td><strong>Ngôn ngữ</strong></td><td>Puppet DSL (declarative)</td><td>YAML (playbook)</td></tr>
+                    <tr><td><strong>Reporting</strong></td><td>Tích hợp sâu với Foreman dashboard</td><td>Tower job logs, callback</td></tr>
+                    <tr><td><strong>Learning curve</strong></td><td>Cao hơn (cần học Puppet DSL)</td><td>Thấp hơn (YAML quen thuộc)</td></tr>
+                    <tr><td><strong>Với Foreman</strong></td><td>Tích hợp native (ENC, Config Groups, Reports)</td><td>Plugin (Ansible Roles, REX)</td></tr>
+                </tbody>
+            </table>
+
+            <div class="callout callout--important">
+                <div class="callout__title">⚡ Use case thực tế: Kết hợp Puppet + Ansible + Foreman</div>
+                <div class="callout__body">
+                    <ul>
+                        <li><strong>Puppet:</strong> Đảm bảo mọi server luôn có đúng NTP config, SSH hardening, user/group, firewall rules, audit policy — <em>24/7 tự động enforce</em></li>
+                        <li><strong>Ansible (Tower):</strong> Thực hiện patching hàng tháng, deploy ứng dụng, rolling restart — <em>theo workflow có approval</em></li>
+                        <li><strong>Foreman:</strong> Dashboard xem toàn cảnh — host nào compliance, host nào drift, host nào chưa patch — <em>một nơi duy nhất</em></li>
+                    </ul>
+                </div>
+            </div>
+
             <div class="callout callout--tip">
                 <div class="callout__title">💡 Kết luận quan trọng</div>
                 <div class="callout__body">
                     <ul>
                         <li>Foreman/Katello <strong>không thay thế hoàn toàn</strong> Ansible Tower — Tower mạnh ở orchestration và workflow</li>
+                        <li>Puppet <strong>không thay thế</strong> Ansible — Puppet mạnh ở desired state enforcement, Ansible mạnh ở orchestration</li>
                         <li>Tower <strong>không thay thế</strong> lớp content lifecycle của Katello — Tower không quản lý version, errata, promotion</li>
-                        <li><strong>Kết hợp hai hệ thống</strong> sẽ tạo mô hình patching chặt chẽ: Katello quản lý "patch gì", Tower quản lý "patch như thế nào"</li>
+                        <li><strong>Kết hợp cả ba</strong> sẽ tạo mô hình quản trị toàn diện: Puppet = compliance, Ansible = execution, Foreman = visibility</li>
                     </ul>
                 </div>
             </div>
 
             <div class="remember-box">
                 <div class="remember-box__title">📌 Ghi nhớ nhanh</div>
-                <div class="remember-box__body">Foreman REX = thực thi đơn giản gắn với content lifecycle. Tower/AWX = orchestration workflow phức tạp. Hai hệ thống bổ trợ, không loại trừ nhau.</div>
+                <div class="remember-box__body">Puppet = "server phải luôn đúng chuẩn" (desired state 24/7). Ansible = "thực thi hành động theo workflow" (patching, deploy). Foreman = "trung tâm quản lý tất cả" (inventory, reports, ENC). Ba công cụ bổ trợ, không loại trừ nhau.</div>
             </div>
         </div>
     </section>
